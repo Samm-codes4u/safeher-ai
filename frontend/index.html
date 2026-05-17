@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SafeGuard AI - Premium UI with Voice</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* Typography & Base Theme */
+        body { font-family: 'Outfit', sans-serif; background-color: #050505; }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 4px; }
+        
+        /* App Frame */
+        .app-container { 
+            height: 800px; max-height: 100vh; 
+            background: radial-gradient(circle at top right, #0d1627, #02040a);
+            box-shadow: 0 0 50px rgba(0, 0, 0, 0.8), inset 0 0 0 1px rgba(255,255,255,0.05);
+        }
+
+        /* Screen Transitions */
+        .screen { display: none; animation: slideFadeUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        .screen.active { display: flex; }
+        
+        /* Glassmorphism Classes */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+        }
+        
+        .glass-input {
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #fff;
+            transition: all 0.3s ease;
+        }
+        .glass-input:focus {
+            background: rgba(59, 130, 246, 0.05);
+            border-color: rgba(59, 130, 246, 0.5);
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.2);
+            outline: none;
+        }
+
+        /* Premium Buttons */
+        .btn-primary {
+            background: linear-gradient(135deg, #2563eb, #4f46e5);
+            box-shadow: 0 4px 15px -3px rgba(37, 99, 235, 0.4), inset 0 1px 0 rgba(255,255,255,0.2);
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .btn-primary:hover { box-shadow: 0 6px 20px -3px rgba(37, 99, 235, 0.6); transform: translateY(-1px); }
+        .btn-primary:active { transform: scale(0.97); }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #dc2626, #e11d48);
+            box-shadow: 0 4px 20px -3px rgba(220, 38, 38, 0.5), inset 0 1px 0 rgba(255,255,255,0.2);
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .btn-danger:hover { box-shadow: 0 6px 25px -3px rgba(220, 38, 38, 0.7); transform: translateY(-1px); }
+        .btn-danger:active { transform: scale(0.97); }
+
+        /* Animations */
+        @keyframes slideFadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        
+        @keyframes pulse-glow { 
+            0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.6); } 
+            70% { box-shadow: 0 0 0 20px rgba(220, 38, 38, 0); } 
+            100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); } 
+        }
+        .pulse-alert { animation: pulse-glow 2s infinite; }
+
+        @keyframes breathe {
+            0%, 100% { transform: scale(1); opacity: 0.8; }
+            50% { transform: scale(1.05); opacity: 1; box-shadow: 0 0 20px rgba(59, 130, 246, 0.4); }
+        }
+        .breathe-ai { animation: breathe 3s ease-in-out infinite; }
+
+        @keyframes intense-flash {
+            0%, 100% { background-color: rgba(153, 27, 27, 0.9); }
+            50% { background-color: rgba(220, 38, 38, 1); }
+        }
+        .bg-flash-danger { animation: intense-flash 1s infinite alternate; }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-4px); }
+            20%, 40%, 60%, 80% { transform: translateX(4px); }
+        }
+        .shake-animation { animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both; }
+
+        @keyframes ripple {
+            0% { transform: scale(1); opacity: 0.8; }
+            100% { transform: scale(4); opacity: 0; }
+        }
+        .ripple-effect::after, .ripple-effect::before {
+            content: ''; position: absolute; inset: 0; border-radius: 50%;
+            border: 2px solid #3b82f6; animation: ripple 2s linear infinite;
+        }
+        .ripple-effect::after { animation-delay: 1s; }
+
+        /* Custom Toggle Switch */
+        .toggle-checkbox:checked { right: 0; border-color: #3b82f6; }
+        .toggle-checkbox:checked + .toggle-label { background-color: #3b82f6; box-shadow: inset 0 0 10px rgba(0,0,0,0.2); }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen text-slate-100">
+
+    <div class="app-container w-full max-w-[400px] rounded-[3rem] border-[6px] border-[#1e293b] relative overflow-hidden flex flex-col">
+        
+        <div class="h-8 w-full flex justify-between items-center px-7 text-[11px] font-medium text-white/80 absolute top-0 z-50 pt-2 backdrop-blur-sm bg-gradient-to-b from-black/40 to-transparent">
+            <span id="clock" class="tracking-wider">9:41</span>
+            <div class="flex space-x-2 items-center">
+                <i class="fas fa-signal"></i>
+                <i id="wifi-icon" class="fas fa-wifi"></i>
+                <i class="fas fa-battery-full text-[13px]"></i>
+            </div>
+        </div>
+
+        <div class="flex-1 mt-8 overflow-y-auto relative scroll-smooth">
+            
+            <div id="screen-1" class="screen active flex-col justify-center items-center h-full p-8 text-center relative">
+                <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-blue-600/20 rounded-full blur-[80px]"></div>
+                
+                <div class="relative z-10 w-28 h-28 glass-card rounded-full flex items-center justify-center mb-8 shadow-[0_0_40px_rgba(37,99,235,0.2)]">
+                    <i class="fas fa-shield-halved text-5xl bg-clip-text text-transparent bg-gradient-to-b from-blue-400 to-indigo-600 drop-shadow-[0_0_15px_rgba(59,130,246,0.5)]"></i>
+                </div>
+                <h1 class="text-4xl font-extrabold mb-3 tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-white to-slate-400">SafeGuard AI</h1>
+                <p class="text-slate-400 text-sm font-light mb-14 tracking-wide">Next-gen personal security.</p>
+                <button onclick="nav('screen-2')" class="w-full btn-primary text-white font-semibold py-4 px-4 rounded-2xl text-lg relative z-10">
+                    Get Started
+                </button>
+            </div>
+
+            <div id="screen-2" class="screen flex-col h-full p-7">
+                <div class="mb-8">
+                    <h2 class="text-3xl font-bold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-white to-slate-400">Setup Profile</h2>
+                    <p class="text-slate-400 text-sm mt-1">Configure your safety network.</p>
+                </div>
+                
+                <div class="space-y-4 mb-8">
+                    <input type="text" placeholder="Full Name" class="w-full glass-input rounded-2xl px-5 py-4 text-sm">
+                    <input type="tel" placeholder="Phone Number" class="w-full glass-input rounded-2xl px-5 py-4 text-sm">
+                    <input type="email" placeholder="Email ID" class="w-full glass-input rounded-2xl px-5 py-4 text-sm">
+                </div>
+                
+                <div class="flex items-center mb-4">
+                    <div class="h-[1px] flex-1 bg-gradient-to-r from-transparent via-white/10 to-transparent"></div>
+                    <span class="text-xs font-semibold text-blue-400 uppercase tracking-widest px-4">Trusted Contacts</span>
+                    <div class="h-[1px] flex-1 bg-gradient-to-r from-transparent via-white/10 to-transparent"></div>
+                </div>
+
+                <div class="space-y-4 mb-8">
+                    <div class="relative">
+                        <i class="fas fa-star absolute left-4 top-1/2 -translate-y-1/2 text-blue-500 text-xs"></i>
+                        <input type="tel" placeholder="Primary Contact (Required)" class="w-full glass-input rounded-2xl pl-10 pr-5 py-4 text-sm">
+                    </div>
+                    <input type="tel" placeholder="Backup Contact 1" class="w-full glass-input rounded-2xl px-5 py-4 text-sm">
+                    <input type="tel" placeholder="Backup Contact 2" class="w-full glass-input rounded-2xl px-5 py-4 text-sm">
+                </div>
+                
+                <div class="mt-auto pb-4">
+                    <button onclick="nav('screen-3')" class="w-full btn-primary text-white font-semibold py-4 px-4 rounded-2xl">
+                        Continue
+                    </button>
+                </div>
+            </div>
+
+            <div id="screen-3" class="screen flex-col h-full p-7 relative">
+                <div class="absolute top-20 right-0 w-40 h-40 bg-indigo-500/10 rounded-full blur-[60px]"></div>
+
+                <div class="mb-10 mt-4">
+                    <h2 class="text-3xl font-bold tracking-tight mb-2">Access Needed</h2>
+                    <p class="text-slate-400 text-sm leading-relaxed">SafeGuard AI requires background permissions to analyze threats and dispatch help seamlessly.</p>
+                </div>
+                
+                <div class="glass-card rounded-3xl p-5 mb-5 flex justify-between items-center transition hover:border-blue-500/30">
+                    <div class="flex items-center">
+                        <div class="w-12 h-12 rounded-full bg-blue-500/10 flex items-center justify-center mr-4 border border-blue-500/20">
+                            <i class="fas fa-location-dot text-blue-400 text-lg drop-shadow-[0_0_8px_rgba(96,165,250,0.8)]"></i>
+                        </div>
+                        <div>
+                            <p class="font-bold text-[15px]">Location</p>
+                            <p class="text-[11px] text-slate-400 mt-0.5">Pinpoint dispatch accuracy</p>
+                        </div>
+                    </div>
+                    <div class="relative inline-block w-12 mr-1 align-middle select-none transition duration-200 ease-in">
+                        <input type="checkbox" name="toggle" id="loc-toggle" class="toggle-checkbox absolute block w-6 h-6 rounded-full bg-white border-4 border-slate-700 appearance-none cursor-pointer z-10 transition-all"/>
+                        <label for="loc-toggle" class="toggle-label block overflow-hidden h-6 rounded-full bg-slate-700 cursor-pointer"></label>
+                    </div>
+                </div>
+
+                <div class="glass-card rounded-3xl p-5 mb-8 flex justify-between items-center transition hover:border-blue-500/30">
+                    <div class="flex items-center">
+                        <div class="w-12 h-12 rounded-full bg-indigo-500/10 flex items-center justify-center mr-4 border border-indigo-500/20">
+                            <i class="fas fa-microphone text-indigo-400 text-lg drop-shadow-[0_0_8px_rgba(129,140,248,0.8)]"></i>
+                        </div>
+                        <div>
+                            <p class="font-bold text-[15px]">Microphone</p>
+                            <p class="text-[11px] text-slate-400 mt-0.5">Passive threat detection</p>
+                        </div>
+                    </div>
+                    <div class="relative inline-block w-12 mr-1 align-middle select-none transition duration-200 ease-in">
+                        <input type="checkbox" name="toggle" id="mic-toggle" class="toggle-checkbox absolute block w-6 h-6 rounded-full bg-white border-4 border-slate-700 appearance-none cursor-pointer z-10 transition-all"/>
+                        <label for="mic-toggle" class="toggle-label block overflow-hidden h-6 rounded-full bg-slate-700 cursor-pointer"></label>
+                    </div>
+                </div>
+
+                <div class="mt-auto pb-4">
+                    <button onclick="nav('screen-4')" class="w-full btn-primary text-white font-semibold py-4 px-4 rounded-2xl">
+                        Authorize & Proceed
+                    </button>
+                </div>
+            </div>
+
+            <div id="screen-4" class="screen flex-col h-full p-6 relative">
+                <div class="flex justify-between items-center mb-8 mt-2">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-blue-500/30">
+                            <i class="fas fa-shield-halved text-white text-xs"></i>
+                        </div>
+                        <h2 class="text-xl font-bold tracking-wide">SafeGuard</h2>
+                    </div>
+                    <div class="w-10 h-10 glass-card rounded-full flex justify-center items-center hover:bg-white/10 transition cursor-pointer border border-white/10">
+                        <img src="https://ui-avatars.com/api/?name=User&background=1e293b&color=fff" class="w-full h-full rounded-full" alt="profile">
+                    </div>
+                </div>
+
+                <div class="glass-card rounded-[2rem] p-8 text-center relative overflow-hidden mb-6 border border-blue-500/20 shadow-[0_10px_40px_-10px_rgba(59,130,246,0.15)]">
+                    <div class="absolute inset-0 bg-gradient-to-b from-blue-500/5 to-transparent"></div>
+                    
+                    <div class="relative w-28 h-28 mx-auto mb-5 rounded-full flex items-center justify-center">
+                        <div class="absolute inset-0 rounded-full border border-blue-500/30 breathe-ai"></div>
+                        <div class="absolute inset-2 rounded-full border border-blue-500/20 breathe-ai" style="animation-delay: 0.5s"></div>
+                        <div class="w-16 h-16 bg-gradient-to-tr from-blue-600 to-cyan-400 rounded-full flex items-center justify-center shadow-[0_0_30px_rgba(56,189,248,0.5)] z-10">
+                            <i class="fas fa-radar text-2xl text-white"></i>
+                        </div>
+                    </div>
+                    
+                    <h3 class="text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-cyan-300 mb-1">Monitoring Active</h3>
+                    <p class="text-sm text-slate-400 font-light tracking-wide">AI acoustic detection is online</p>
+                </div>
+
+                <div class="glass-card rounded-2xl p-4 mb-6 flex justify-between items-center">
+                    <div class="flex items-center space-x-3">
+                        <i class="fas fa-globe text-slate-400 text-sm"></i>
+                        <p class="text-sm font-medium">Network Status</p>
+                    </div>
+                    <button id="network-btn" onclick="toggleNetwork()" class="bg-green-500/10 text-green-400 px-4 py-1.5 rounded-xl text-xs font-bold border border-green-500/30 shadow-[0_0_10px_rgba(34,197,94,0.2)] transition-all">ONLINE</button>
+                </div>
+
+                <div class="mt-auto pb-6 relative group">
+                    <div class="absolute -inset-1 bg-gradient-to-r from-red-600 to-rose-600 rounded-2xl blur opacity-30 group-hover:opacity-60 transition duration-1000 group-hover:duration-200"></div>
+                    <button onclick="simulateDetection()" class="relative w-full btn-danger text-white font-bold py-5 px-4 rounded-2xl flex justify-center items-center overflow-hidden">
+                        <i class="fas fa-wave-square mr-3 text-lg"></i> Simulate Danger
+                        <div class="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-out"></div>
+                    </button>
+                </div>
+            </div>
+
+            <div id="screen-5" class="screen flex-col h-full p-6 justify-center items-center text-center relative overflow-hidden">
+                <div class="absolute inset-0 flex items-center justify-center opacity-10 pointer-events-none">
+                    <div class="w-[400px] h-[400px] border border-white rounded-full animate-[ping_3s_linear_infinite]"></div>
+                </div>
+
+                <div id="ai-analyzing" class="block z-10">
+                    <div class="relative w-32 h-32 mx-auto mb-8">
+                        <svg class="animate-spin w-full h-full text-blue-500/20" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2" fill="none"></circle>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                        </svg>
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <i class="fas fa-microchip text-4xl text-blue-400 drop-shadow-[0_0_10px_rgba(96,165,250,0.8)]"></i>
+                        </div>
+                    </div>
+                    <h2 class="text-3xl font-bold mb-2 tracking-tight">Processing...</h2>
+                    <p class="text-slate-400 font-light">Analyzing acoustic anomaly</p>
+                </div>
+                
+                <div id="ai-detected" class="hidden z-10 shake-animation w-full">
+                    <div class="glass-card border-red-500/30 bg-red-950/20 rounded-[2rem] p-8 w-full shadow-[0_0_50px_rgba(220,38,38,0.15)] relative overflow-hidden">
+                        <div class="absolute inset-0 bg-gradient-to-b from-red-600/10 to-transparent"></div>
+                        <div class="w-28 h-28 bg-gradient-to-br from-red-500 to-rose-700 rounded-full flex items-center justify-center mx-auto mb-6 pulse-alert shadow-[0_0_30px_rgba(220,38,38,0.6)]">
+                            <i class="fas fa-triangle-exclamation text-5xl text-white"></i>
+                        </div>
+                        <h2 class="text-2xl font-bold text-red-500 mb-3 drop-shadow-[0_0_5px_rgba(239,68,68,0.5)]">Distress Detected</h2>
+                        <div class="inline-block glass-card border-red-500/30 px-5 py-2.5 rounded-xl">
+                            <p class="text-xs font-mono text-slate-300 uppercase tracking-widest">Confidence: <span class="text-red-400 font-bold text-sm ml-1">85%</span></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="screen-6" class="screen flex-col h-full justify-center items-center p-6 bg-flash-danger transition-colors duration-500">
+                <div class="glass-card border-white/20 bg-black/40 backdrop-blur-xl p-6 rounded-[2.5rem] text-center w-full shadow-[0_20px_50px_rgba(0,0,0,0.5)] relative overflow-hidden">
+                    <div class="absolute inset-0 border-2 border-red-500/50 rounded-[2.5rem] animate-[pulse_1s_infinite]"></div>
+                    
+                    <div class="w-16 h-16 bg-red-500/20 rounded-full flex items-center justify-center mx-auto mb-3 border border-red-500/50">
+                        <i class="fas fa-bell text-2xl text-red-400 animate-[ring_1s_infinite]"></i>
+                    </div>
+                    
+                    <h2 class="text-4xl font-black mb-2 text-white tracking-tight">Are you safe?</h2>
+                    <p class="text-white/70 text-sm mb-6 font-light">Auto-dispatching emergency protocol if no response.</p>
+                    
+                    <div class="relative w-32 h-32 mx-auto mb-6 flex items-center justify-center">
+                        <svg class="absolute inset-0 w-full h-full -rotate-90">
+                            <circle cx="64" cy="64" r="60" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="4"></circle>
+                            <circle cx="64" cy="64" r="60" fill="none" stroke="#ef4444" stroke-width="4" stroke-dasharray="377" stroke-dashoffset="0" style="transition: stroke-dashoffset 1s linear;" id="timer-circle"></circle>
+                        </svg>
+                        <div class="text-6xl font-black text-white drop-shadow-[0_0_15px_rgba(239,68,68,0.8)]" id="timer-display">5</div>
+                    </div>
+                    
+                    <button onclick="cancelEmergency()" class="w-full glass-card hover:bg-white/10 border-white/20 text-white font-bold py-4 px-4 rounded-2xl transition-all active:scale-95 tracking-wide text-lg mb-4">
+                        YES, I'M SAFE
+                    </button>
+
+                    <div class="w-full pt-4 border-t border-white/10 flex flex-col items-center">
+                        <div class="flex items-center justify-center w-10 h-10 rounded-full bg-blue-500/20 border border-blue-500/50 mb-2 relative">
+                            <div class="absolute inset-0 rounded-full border border-blue-400 animate-ping opacity-50" id="mic-pulse"></div>
+                            <i class="fas fa-microphone text-blue-400 text-sm"></i>
+                        </div>
+                        <p class="text-xs font-semibold text-blue-300 tracking-wide mb-2" id="voice-status">🎤 Listening...</p>
+                        <div class="h-8 w-full glass-card bg-black/30 border-white/5 rounded-lg flex items-center justify-center px-3">
+                            <p class="text-[11px] text-white/60 italic truncate w-full" id="voice-transcript">Say "I am safe" to cancel</p>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <div id="screen-7" class="screen flex-col h-full p-6 bg-[#0a0000] text-white relative overflow-hidden">
+                <div class="absolute inset-0 opacity-20 pointer-events-none bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-red-900 via-transparent to-transparent"></div>
+                
+                <div class="flex-1 flex flex-col justify-center items-center text-center mt-8 z-10">
+                    <div class="relative mb-10">
+                        <div class="absolute inset-0 bg-red-600 blur-[50px] opacity-50 rounded-full animate-pulse"></div>
+                        <i class="fas fa-tower-broadcast text-7xl text-red-500 drop-shadow-[0_0_20px_rgba(239,68,68,1)] relative z-10"></i>
+                    </div>
+                    
+                    <h2 class="text-3xl font-black mb-10 tracking-widest text-transparent bg-clip-text bg-gradient-to-b from-white to-red-200">SOS ACTIVE</h2>
+                    
+                    <div class="w-full glass-card border-red-500/20 bg-red-950/30 rounded-[2rem] p-7 text-left space-y-6 shadow-[0_0_30px_rgba(220,38,38,0.1)]">
+                        <div class="flex items-center text-[15px] font-medium" id="step-call">
+                            <i class="fas fa-circle-notch animate-spin mr-4 text-red-500 text-lg"></i>
+                            <span class="text-white/90 tracking-wide">Contacting Dispatch...</span>
+                        </div>
+                        <div class="flex items-center text-[15px] font-medium text-white/40" id="step-sms">
+                            <i class="fas fa-circle-notch animate-spin mr-4 text-lg"></i>
+                            <span class="tracking-wide">Broadcasting SMS...</span>
+                        </div>
+                        <div class="flex items-center text-[15px] font-medium text-white/40" id="step-loc">
+                            <i class="fas fa-circle-notch animate-spin mr-4 text-lg"></i>
+                            <span class="tracking-wide">Locking Coordinates...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="screen-8" class="screen flex-col h-full p-6 justify-center relative">
+                <div id="net-online" class="hidden text-center z-10 w-full">
+                    <div class="w-24 h-24 bg-gradient-to-br from-green-500/20 to-emerald-600/20 rounded-full flex items-center justify-center mx-auto mb-8 border border-green-500/30 shadow-[0_0_30px_rgba(34,197,94,0.2)] relative">
+                        <div class="absolute inset-0 border border-green-500/50 rounded-full animate-ping opacity-20"></div>
+                        <i class="fas fa-satellite-dish text-4xl text-green-400 drop-shadow-[0_0_10px_rgba(74,222,128,0.8)]"></i>
+                    </div>
+                    <h2 class="text-3xl font-bold text-white mb-8 tracking-tight">Signal Secured</h2>
+                    <div class="space-y-4 text-left glass-card border-green-500/20 p-6 rounded-3xl">
+                        <p class="flex items-center text-sm font-medium text-white/90"><i class="fas fa-check-circle text-green-400 mr-3 text-lg"></i> Live tracking transmitting</p>
+                        <p class="flex items-center text-sm font-medium text-white/90"><i class="fas fa-check-circle text-green-400 mr-3 text-lg"></i> Local authorities engaged</p>
+                    </div>
+                </div>
+
+                <div id="net-offline" class="hidden text-center z-10 w-full">
+                    <div class="w-24 h-24 bg-gradient-to-br from-orange-500/20 to-amber-600/20 rounded-full flex items-center justify-center mx-auto mb-8 border border-orange-500/30 shadow-[0_0_30px_rgba(249,115,22,0.2)]">
+                        <i class="fas fa-satellite text-4xl text-orange-400 opacity-50 relative">
+                            <div class="absolute -inset-2 border-t-2 border-orange-500 rounded-full animate-spin"></div>
+                        </i>
+                    </div>
+                    <h2 class="text-3xl font-bold text-white mb-8 tracking-tight">Offline Fallback</h2>
+                    <div class="space-y-4 text-left glass-card border-orange-500/20 p-6 rounded-3xl">
+                        <p class="flex items-center text-sm font-medium text-white/90"><i class="fas fa-comment-sms text-orange-400 mr-3 text-lg"></i> SMS payload dispatched</p>
+                        <p class="flex items-center text-sm font-medium text-white/90"><i class="fas fa-phone text-orange-400 mr-3 text-lg"></i> Cellular bypass initiated</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="screen-9" class="screen flex-col h-full p-6">
+                <div class="flex items-center mb-6 mt-2">
+                    <div class="w-3 h-3 bg-red-500 rounded-full mr-3 animate-pulse shadow-[0_0_10px_rgba(239,68,68,1)]"></div>
+                    <h2 class="text-xl font-bold text-white tracking-wide">Active Incident</h2>
+                </div>
+                
+                <div class="w-full h-56 glass-card rounded-3xl p-1 mb-6 relative overflow-hidden group">
+                    <div class="absolute inset-0 rounded-3xl overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1524661135-423995f22d0b?auto=format&fit=crop&q=80&w=400&h=300" alt="Map" class="w-full h-full object-cover opacity-40 brightness-50 contrast-125 saturate-0 group-hover:saturate-100 transition-all duration-1000">
+                        <div class="absolute inset-0 bg-blue-900/20 mix-blend-overlay"></div>
+                    </div>
+                    
+                    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center">
+                        <div class="w-4 h-4 bg-blue-500 rounded-full border-[3px] border-white shadow-[0_0_20px_rgba(59,130,246,1)] z-10 relative"></div>
+                        <div class="absolute w-12 h-12 ripple-effect z-0"></div>
+                    </div>
+                    
+                    <div class="absolute bottom-3 left-3 glass-card bg-black/60 px-3 py-1.5 rounded-lg text-[10px] font-bold tracking-wider text-blue-400 border-white/10 uppercase flex items-center">
+                        <i class="fas fa-satellite-dish mr-2"></i> Signal Active
+                    </div>
+                </div>
+
+                <div class="space-y-3 flex-1">
+                    <div class="glass-card p-4 rounded-2xl flex items-center border-l-4 border-l-green-500 hover:bg-white/5 transition">
+                        <div class="w-10 h-10 bg-green-500/10 rounded-full flex items-center justify-center mr-4"><i class="fas fa-location-crosshairs text-green-400"></i></div>
+                        <div><p class="font-bold text-sm">Location Lock</p><p class="text-[11px] text-slate-400 mt-0.5">Real-time telemetry active</p></div>
+                    </div>
+                    <div class="glass-card p-4 rounded-2xl flex items-center border-l-4 border-l-green-500 hover:bg-white/5 transition">
+                        <div class="w-10 h-10 bg-green-500/10 rounded-full flex items-center justify-center mr-4"><i class="fas fa-users-viewfinder text-green-400"></i></div>
+                        <div><p class="font-bold text-sm">Network Notified</p><p class="text-[11px] text-slate-400 mt-0.5">3 contacts received alert</p></div>
+                    </div>
+                    <div class="glass-card p-4 rounded-2xl flex items-center border-l-4 border-l-blue-500 hover:bg-white/5 transition">
+                        <div class="w-10 h-10 bg-blue-500/10 rounded-full flex items-center justify-center mr-4"><i class="fas fa-shield-halved text-blue-400"></i></div>
+                        <div><p class="font-bold text-sm">Authorities</p><p id="police-status" class="text-[11px] text-slate-400 mt-0.5">Dispatched to your zone</p></div>
+                    </div>
+                </div>
+
+                <button onclick="nav('screen-4')" class="w-full glass-card border-white/10 hover:bg-white/10 text-slate-300 font-semibold py-4 px-4 rounded-2xl mt-6 transition text-sm">
+                    Resolve & Stand Down
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // Set Device Clock
+        setInterval(() => {
+            const now = new Date();
+            let h = now.getHours();
+            let m = now.getMinutes();
+            document.getElementById('clock').innerText = `${h}:${m < 10 ? '0'+m : m}`;
+        }, 1000);
+
+        // State Variables
+        let timerInterval;
+        let isOnline = true;
+        let recognition;
+        let isListening = false;
+
+        // Navigation Function
+        function nav(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        // Toggle Internet Simulation
+        function toggleNetwork() {
+            isOnline = !isOnline;
+            const btn = document.getElementById('network-btn');
+            const icon = document.getElementById('wifi-icon');
+            
+            if (isOnline) {
+                btn.innerText = "ONLINE";
+                btn.className = "bg-green-500/10 text-green-400 px-4 py-1.5 rounded-xl text-xs font-bold border border-green-500/30 shadow-[0_0_10px_rgba(34,197,94,0.2)] transition-all";
+                icon.classList.remove('opacity-30');
+            } else {
+                btn.innerText = "OFFLINE";
+                btn.className = "bg-orange-500/10 text-orange-400 px-4 py-1.5 rounded-xl text-xs font-bold border border-orange-500/30 shadow-[0_0_10px_rgba(249,115,22,0.2)] transition-all";
+                icon.classList.add('opacity-30');
+            }
+        }
+
+        // Voice Recognition Initialization
+        function initVoiceRecognition() {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            
+            if (!SpeechRecognition) {
+                document.getElementById('voice-status').innerText = "Voice detection unavailable, please use button";
+                document.getElementById('voice-status').classList.replace('text-blue-300', 'text-slate-400');
+                document.getElementById('mic-pulse').style.display = 'none';
+                return null;
+            }
+
+            const rec = new SpeechRecognition();
+            rec.continuous = true;
+            rec.interimResults = true;
+            rec.lang = 'en-US';
+
+            rec.onresult = (event) => {
+                let transcript = '';
+                for (let i = event.resultIndex; i < event.results.length; ++i) {
+                    transcript += event.results[i][0].transcript;
+                }
+                
+                transcript = transcript.toLowerCase().trim();
+                document.getElementById('voice-transcript').innerText = `Heard: "${transcript}"`;
+                document.getElementById('voice-transcript').classList.replace('text-white/60', 'text-blue-300');
+
+                // Check for safety phrases
+                if (transcript.includes("i am safe") || transcript.includes("i'm safe") || transcript.includes("safe")) {
+                    document.getElementById('voice-transcript').innerText = "✅ Safety confirmed via voice";
+                    document.getElementById('voice-transcript').classList.replace('text-blue-300', 'text-green-400');
+                    cancelEmergency();
+                }
+            };
+
+            rec.onerror = (event) => {
+                console.error("Speech Recognition Error:", event.error);
+                if (event.error === 'not-allowed' || event.error === 'denied') {
+                    document.getElementById('voice-status').innerText = "Mic denied, use button";
+                    document.getElementById('voice-status').classList.replace('text-blue-300', 'text-slate-400');
+                    document.getElementById('mic-pulse').style.display = 'none';
+                }
+            };
+
+            rec.onend = () => {
+                // Restart listening automatically if timer is still running
+                if (document.getElementById('screen-6').classList.contains('active') && isListening) {
+                    try { rec.start(); } catch(e) {}
+                }
+            };
+
+            return rec;
+        }
+
+        // Screen 5: AI Detection Simulation
+        function simulateDetection() {
+            nav('screen-5');
+            document.getElementById('ai-analyzing').style.display = 'block';
+            document.getElementById('ai-detected').style.display = 'none';
+
+            // 2 seconds analyzing
+            setTimeout(() => {
+                document.getElementById('ai-analyzing').style.display = 'none';
+                document.getElementById('ai-detected').style.display = 'block';
+                
+                // 2.5 seconds showing detection result before jumping to safety check
+                setTimeout(() => {
+                    startSafetyCheck();
+                }, 2500);
+            }, 2000);
+        }
+
+        // Screen 6: Safety Check Timer & Voice Init
+        function startSafetyCheck() {
+            nav('screen-6');
+            let timeLeft = 5;
+            document.getElementById('timer-display').innerText = timeLeft;
+            
+            // Reset Voice UI
+            document.getElementById('voice-status').innerText = '🎤 Listening...';
+            document.getElementById('voice-status').classList.replace('text-slate-400', 'text-blue-300');
+            document.getElementById('voice-transcript').innerText = 'Say "I am safe" to cancel';
+            document.getElementById('voice-transcript').classList.replace('text-blue-300', 'text-white/60');
+            document.getElementById('voice-transcript').classList.replace('text-green-400', 'text-white/60');
+            document.getElementById('mic-pulse').style.display = 'block';
+            
+            // Start Voice Listening
+            if(!recognition) {
+                recognition = initVoiceRecognition();
+            }
+            if(recognition) {
+                try {
+                    isListening = true;
+                    recognition.start();
+                } catch(e) {}
+            }
+
+            // Visual circle timer sync
+            const circle = document.getElementById('timer-circle');
+            if(circle) {
+                circle.style.transition = 'none';
+                circle.style.strokeDashoffset = '0';
+                setTimeout(() => {
+                    circle.style.transition = 'stroke-dashoffset 5s linear';
+                    circle.style.strokeDashoffset = '377';
+                }, 50);
+            }
+
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                document.getElementById('timer-display').innerText = timeLeft;
+                
+                if(timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    triggerEmergency();
+                }
+            }, 1000);
+        }
+
+        // Cancel Emergency Flow
+        function cancelEmergency() {
+            clearInterval(timerInterval);
+            
+            // Stop Voice Listening
+            if(recognition && isListening) {
+                isListening = false;
+                try { recognition.stop(); } catch(e) {}
+            }
+
+            // Small delay if triggered by voice, to let user see the confirmation text
+            setTimeout(() => {
+                nav('screen-4');
+            }, 500);
+        }
+
+        // Screen 7: Emergency Sequence
+        function triggerEmergency() {
+            nav('screen-7');
+            
+            // Stop Voice Listening
+            if(recognition && isListening) {
+                isListening = false;
+                try { recognition.stop(); } catch(e) {}
+            }
+            
+            // Step-by-step visual feedback
+            const completeStep = (id) => {
+                const el = document.getElementById(id);
+                el.classList.remove('text-white/40');
+                el.innerHTML = `<i class="fas fa-check-circle mr-4 text-green-400 text-lg drop-shadow-[0_0_5px_rgba(74,222,128,0.5)]"></i><span class="font-bold text-white tracking-wide">Confirmed</span>`;
+            };
+
+            setTimeout(() => { completeStep('step-call'); document.getElementById('step-sms').classList.remove('text-white/40'); }, 800);
+            setTimeout(() => { completeStep('step-sms'); document.getElementById('step-loc').classList.remove('text-white/40'); }, 1600);
+            setTimeout(() => { completeStep('step-loc'); }, 2400);
+
+            // Move to Network Handling Screen
+            setTimeout(() => {
+                processNetworkHandling();
+            }, 3200);
+        }
+
+        // Screen 8: Conditional Flow based on Internet
+        function processNetworkHandling() {
+            nav('screen-8');
+            document.getElementById('net-online').style.display = 'none';
+            document.getElementById('net-offline').style.display = 'none';
+
+            if (isOnline) {
+                document.getElementById('net-online').style.display = 'block';
+                document.getElementById('police-status').innerText = "Dispatched to your zone";
+            } else {
+                document.getElementById('net-offline').style.display = 'block';
+                document.getElementById('police-status').innerText = "Alert pending network connection";
+            }
+
+            // Move to Final Map Screen
+            setTimeout(() => {
+                nav('screen-9');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
